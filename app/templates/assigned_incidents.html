@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Incidents | IncidentDesk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">IncidentDesk</div>
+
+        <nav>
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('incidents.list_incidents') }}">All Incidents</a>
+            <a href="{{ url_for('incidents.assigned_incidents') }}">Assigned to Me</a>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}" style="display: inline;">
+                <button type="submit" class="nav-login">Logout</button>
+            </form>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <h1>Assigned to Me</h1>
+                <p>Cybersecurity incidents assigned to you for investigation.</p>
+            </div>
+        </section>
+
+        <section class="content-card">
+
+            <h2>My Assigned Incidents</h2>
+
+            {% if incidents %}
+
+                <div style="overflow-x: auto;">
+
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+
+                        <thead>
+                            <tr>
+                                <th style="padding: 12px;">ID</th>
+                                <th style="padding: 12px;">Incident</th>
+                                <th style="padding: 12px;">Category</th>
+                                <th style="padding: 12px;">Severity</th>
+                                <th style="padding: 12px;">Status</th>
+                                <th style="padding: 12px;">Reported By</th>
+                                <th style="padding: 12px;">Date Reported</th>
+                                <th style="padding: 12px;">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for incident in incidents %}
+
+                                <tr>
+
+                                    <td style="padding: 12px;">
+                                        #{{ incident.id }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ incident.title }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ incident.category }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ incident.severity }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ incident.status }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ incident.reporter.full_name }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ incident.created_at.strftime('%d %b %Y, %H:%M') }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        <a href="{{ url_for('incidents.incident_details', incident_id=incident.id) }}">
+                                            View Details
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p>You currently have no incidents assigned to you.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+        IncidentDesk &copy; 2026. Cybersecurity Incident Management System.
+    </footer>
+
+</body>
+</html>

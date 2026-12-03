@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users | IncidentDesk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">IncidentDesk</div>
+
+        <nav>
+            <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin.users') }}">Manage Users</a>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}" style="display: inline;">
+                <button type="submit" class="nav-login">Logout</button>
+            </form>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <h1>User Management</h1>
+                <p>View and manage authorised IncidentDesk accounts.</p>
+            </div>
+
+            <a href="{{ url_for('admin.create_user') }}" class="primary-button">
+                Create New User
+            </a>
+        </section>
+
+        <section class="content-card">
+
+            <form method="GET" action="{{ url_for('admin.users') }}" style="margin-bottom: 25px;">
+                <div class="form-group">
+                    <label for="search">Search users</label>
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        placeholder="Search by name or email"
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Search
+                </button>
+
+                <a href="{{ url_for('admin.users') }}">Clear Search</a>
+            </form>
+
+            <h2>Registered Accounts</h2>
+
+            {% if users %}
+
+            <div style="overflow-x: auto;">
+
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+
+                    <thead>
+                        <tr>
+                            <th style="padding: 12px;">Name</th>
+                            <th style="padding: 12px;">Email</th>
+                            <th style="padding: 12px;">Role</th>
+                            <th style="padding: 12px;">Status</th>
+                            <th style="padding: 12px;">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                        <tr>
+                            <td style="padding: 12px;">{{ user.full_name }}</td>
+
+                            <td style="padding: 12px;">{{ user.email }}</td>
+
+                            <td style="padding: 12px;">
+                                {{ user.role|capitalize }}
+                            </td>
+
+                            <td style="padding: 12px;">
+                                {% if user.is_active %}
+                                    Active
+                                {% else %}
+                                    Inactive
+                                {% endif %}
+                            </td>
+
+                            <td style="padding: 12px;">
+
+                                {% if user.id != current_user.id %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('admin.toggle_status', user_id=user.id) }}"
+                                >
+                                    <button type="submit" class="primary-button">
+                                        {% if user.is_active %}
+                                            Deactivate
+                                        {% else %}
+                                            Activate
+                                        {% endif %}
+                                    </button>
+                                </form>
+
+                                {% else %}
+                                    Current Account
+                                {% endif %}
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <p>No user accounts found.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+        IncidentDesk &copy; 2026
+    </footer>
+
+</body>
+</html>

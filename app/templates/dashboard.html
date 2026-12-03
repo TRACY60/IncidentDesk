@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | IncidentDesk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">IncidentDesk</div>
+
+        <nav>
+            {% if current_user.role == "admin" %}
+                <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('admin.users') }}">Manage Users</a>
+                <a href="{{ url_for('admin.manage_incidents') }}">Manage Incidents</a>
+
+            {% elif current_user.role == "analyst" %}
+                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('incidents.list_incidents') }}">All Incidents</a>
+                <a href="{{ url_for('incidents.assigned_incidents') }}">Assigned to Me</a>
+
+            {% else %}
+                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('incidents.list_incidents') }}">My Reports</a>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('auth.logout') }}" style="display: inline;">
+                <button type="submit" class="nav-login">Logout</button>
+            </form>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                {% if current_user.role == "admin" %}
+
+                    <h1>Administrator Dashboard</h1>
+                    <p>Manage users and monitor the IncidentDesk system.</p>
+
+                {% elif current_user.role == "analyst" %}
+
+                    <h1>Security Analyst Dashboard</h1>
+                    <p>Review and monitor reported cybersecurity incidents.</p>
+
+                {% else %}
+
+                    <h1>Welcome, {{ current_user.full_name }}</h1>
+                    <p>Report suspicious activity and track your security reports.</p>
+
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="dashboard-content">
+
+            {% if current_user.role == "employee" %}
+
+                <div class="content-card">
+                    <h2>Report an Incident</h2>
+                    <p>
+                        Report suspicious emails, malware, unauthorised access
+                        or other cybersecurity incidents.
+                    </p>
+
+                    <a href="{{ url_for('incidents.report') }}" class="primary-button">
+                        Report an Incident
+                    </a>
+                </div>
+
+                <div class="content-card">
+                    <h2>My Incident Reports</h2>
+                    <p>
+                        View submitted reports and check their investigation status.
+                    </p>
+
+                    <a href="{{ url_for('incidents.list_incidents') }}" class="primary-button">
+                        View My Reports
+                    </a>
+                </div>
+
+            {% elif current_user.role == "analyst" %}
+
+                <div class="content-card">
+                    <h2>Incident Management</h2>
+                    <p>
+                        Review reported cybersecurity incidents and monitor their progress.
+                    </p>
+
+                    <a href="{{ url_for('incidents.list_incidents') }}" class="primary-button">
+                        View All Incidents
+                    </a>
+                </div>
+
+                <div class="content-card">
+                    <h2>Assigned to Me</h2>
+                    <p>
+                        View cybersecurity incidents specifically assigned
+                        to you for investigation.
+                    </p>
+
+                    <a href="{{ url_for('incidents.assigned_incidents') }}" class="primary-button">
+                        View Assigned Incidents
+                    </a>
+                </div>
+
+            {% elif current_user.role == "admin" %}
+
+                <div class="content-card">
+                    <h2>Administrator Controls</h2>
+                    <p>Manage authorised accounts and user permissions.</p>
+
+                    <a href="{{ url_for('admin.dashboard') }}" class="primary-button">
+                        Administrator Dashboard
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+        IncidentDesk &copy; 2026. Cybersecurity Incident Management System.
+    </footer>
+
+</body>
+</html>

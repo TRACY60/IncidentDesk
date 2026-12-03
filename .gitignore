@@ -1,0 +1,43 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Private incident evidence
+app/private_uploads/
+app/private_uploads_backup
+
+# Uploaded files
+uploads/
+app/static/uploads/
+
+# Development utility scripts
+check_role.py
+rename_admin.py
+
+# Logs
+*.log
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db

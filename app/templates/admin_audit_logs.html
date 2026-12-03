@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs | IncidentDesk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">IncidentDesk</div>
+
+        <nav>
+            <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin.users') }}">Manage Users</a>
+            <a href="{{ url_for('admin.manage_incidents') }}">Manage Incidents</a>
+            <a href="{{ url_for('admin.audit_logs') }}">Audit Logs</a>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}" style="display: inline;">
+                <button type="submit" class="nav-login">Logout</button>
+            </form>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <h1>Audit Logs</h1>
+                <p>Monitor incident activities and user account management actions.</p>
+            </div>
+        </section>
+
+        <section class="content-card">
+
+            <h2>Activity History</h2>
+
+            <form method="GET" action="{{ url_for('admin.audit_logs') }}"
+                  style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 25px;">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search actions, users or incidents..."
+                    value="{{ search }}"
+                    style="padding: 10px; flex: 1; min-width: 200px;"
+                >
+
+                <select name="type" style="padding: 10px;">
+                    <option value="all" {% if activity_type == 'all' %}selected{% endif %}>
+                        All Activities
+                    </option>
+
+                    <option value="incidents" {% if activity_type == 'incidents' %}selected{% endif %}>
+                        Incident Activities
+                    </option>
+
+                    <option value="users" {% if activity_type == 'users' %}selected{% endif %}>
+                        User Management
+                    </option>
+                </select>
+
+                <button type="submit" class="primary-button">
+                    Search
+                </button>
+
+                <a href="{{ url_for('admin.audit_logs') }}" class="primary-button">
+                    Clear Filters
+                </a>
+
+            </form>
+
+            {% if logs %}
+
+                <div style="overflow-x: auto;">
+
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+
+                        <thead>
+                            <tr>
+                                <th style="padding: 12px;">Date and Time</th>
+                                <th style="padding: 12px;">Activity Type</th>
+                                <th style="padding: 12px;">Action</th>
+                                <th style="padding: 12px;">Performed By</th>
+                                <th style="padding: 12px;">Affected Item</th>
+                                <th style="padding: 12px;">Details</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for log in logs %}
+
+                                <tr>
+                                    <td style="padding: 12px; white-space: nowrap;">
+                                        {{ log.created_at.strftime('%d %b %Y, %H:%M') }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ log.type }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ log.action }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ log.performed_by }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ log.target }}
+                                    </td>
+
+                                    <td style="padding: 12px;">
+                                        {{ log.details }}
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p>No audit records match your search.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+        IncidentDesk &copy; 2026. Cybersecurity Incident Management System.
+    </footer>
+
+</body>
+</html>

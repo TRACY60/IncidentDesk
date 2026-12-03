@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incident Details | IncidentDesk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">IncidentDesk</div>
+
+        <nav>
+            {% if current_user.role == "admin" %}
+                <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('admin.manage_incidents') }}">Manage Incidents</a>
+                <a href="{{ url_for('admin.users') }}">Manage Users</a>
+
+            {% elif current_user.role == "analyst" %}
+                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('incidents.assigned_incidents') }}">Assigned to Me</a>
+                <a href="{{ url_for('incidents.list_incidents') }}">All Incidents</a>
+
+            {% else %}
+                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('incidents.list_incidents') }}">My Reports</a>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('auth.logout') }}" style="display: inline;">
+                <button type="submit" class="nav-login">Logout</button>
+            </form>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <h1>Incident Details</h1>
+                <p>Review the reported cybersecurity incident and its history.</p>
+            </div>
+        </section>
+
+        <section class="content-card">
+
+            <h2>{{ incident.title }}</h2>
+
+            <p><strong>Incident ID:</strong> #{{ incident.id }}</p>
+            <p><strong>Category:</strong> {{ incident.category }}</p>
+            <p><strong>Severity:</strong> {{ incident.severity }}</p>
+            <p><strong>Status:</strong> {{ incident.status }}</p>
+            <p><strong>Reported By:</strong> {{ incident.reporter.full_name }}</p>
+            <p><strong>Date Reported:</strong> {{ incident.created_at.strftime('%d %b %Y, %H:%M') }}</p>
+
+            <p>
+                <strong>Assigned Analyst:</strong>
+                {% if incident.assigned_analyst %}
+                    {{ incident.assigned_analyst.full_name }}
+                {% else %}
+                    Not yet assigned
+                {% endif %}
+            </p>
+
+            <div class="form-group">
+                <label>Incident Description</label>
+                <p>{{ incident.description }}</p>
+            </div>
+
+        </section>
+
+        <!-- Evidence Section -->
+
+        <section class="content-card">
+
+            <h2>Incident Evidence</h2>
+
+            <p>
+                Supporting files and documents associated with this cybersecurity incident.
+            </p>
+
+            {% if incident.evidence_files %}
+
+                {% for evidence in incident.evidence_files %}
+
+                    <div class="info-item">
+
+                        <p>
+                            <strong>{{ evidence.original_filename }}</strong>
+                        </p>
+
+                        <p>
+                            File size:
+                            {{ "%.2f"|format(evidence.file_size / 1024) }} KB
+                        </p>
+
+                        <p>
+                            Uploaded by:
+                            {{ evidence.uploader.full_name }}
+                        </p>
+
+                        <small>
+                            Uploaded on
+                            {{ evidence.created_at.strftime('%d %b %Y, %H:%M') }}
+                        </small>
+
+                        <p>
+                            <a
+                                href="{{ url_for('incidents.download_evidence', evidence_id=evidence.id) }}"
+                                class="primary-button"
+                            >
+                                Download Evidence
+                            </a>
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No evidence files have been uploaded for this incident yet.</p>
+
+            {% endif %}
+
+            {% if can_investigate %}
+
+                <div class="form-group">
+
+                    <h3>Upload Investigation Evidence</h3>
+
+                    <p>
+                        Upload supporting documents, screenshots or other evidence.
+                        Maximum file size: 10 MB.
+                    </p>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('incidents.upload_evidence', incident_id=incident.id) }}"
+                        enctype="multipart/form-data"
+                    >
+
+                        <div class="form-group">
+
+                            <label for="evidence_file">Select Evidence File</label>
+
+                            <input
+                                type="file"
+                                id="evidence_file"
+                                name="evidence_file"
+                                accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx"
+                                required
+                            >
+
+                        </div>
+
+                        <button type="submit" class="primary-button">
+                            Upload Evidence
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        {% if can_investigate %}
+
+            <section class="content-card">
+
+                <h2>Update Incident Status</h2>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('incidents.update_status', incident_id=incident.id) }}"
+                >
+
+                    <div class="form-group">
+                        <label for="status">Select New Status</label>
+
+                        <select id="status" name="status" required>
+
+                            {% for status in allowed_statuses %}
+                                <option
+                                    value="{{ status }}"
+                                    {% if incident.status == status %}selected{% endif %}
+                                >
+                                    {{ status }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Update Status
+                    </button>
+
+                </form>
+
+            </section>
+
+            <section class="content-card">
+
+                <h2>Add Investigation Note</h2>
+
+                <form method="POST">
+
+                    <div class="form-group">
+                        <label for="note">Investigation Findings</label>
+
+                        <textarea
+                            id="note"
+                            name="note"
+                            rows="5"
+                            placeholder="Record your investigation findings and actions taken..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Save Investigation Note
+                    </button>
+
+                </form>
+
+            </section>
+
+            <section class="content-card">
+
+                <h2>Investigation History</h2>
+
+                {% if investigation_notes %}
+
+                    {% for note in investigation_notes %}
+
+                        <div class="info-item">
+                            <p>{{ note.note }}</p>
+
+                            <small>
+                                Added by {{ note.author.full_name }}
+                                on {{ note.created_at.strftime('%d %b %Y, %H:%M') }}
+                            </small>
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No investigation notes have been recorded yet.</p>
+
+                {% endif %}
+
+            </section>
+
+            <section class="content-card">
+
+                <h2>Incident Audit Trail</h2>
+
+                {% if incident.audit_logs %}
+
+                    {% for log in incident.audit_logs|sort(attribute='created_at', reverse=True) %}
+
+                        <div class="info-item">
+
+                            <p><strong>{{ log.action }}</strong></p>
+
+                            <p>{{ log.details }}</p>
+
+                            <small>
+                                Performed by {{ log.user.full_name }}
+                                on {{ log.created_at.strftime('%d %b %Y, %H:%M') }}
+                            </small>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No audit records have been recorded for this incident yet.</p>
+
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+        {% if current_user.role == "admin" %}
+
+            <a href="{{ url_for('admin.manage_incidents') }}" class="primary-button">
+                Back to Manage Incidents
+            </a>
+
+        {% elif current_user.role == "analyst" %}
+
+            <a href="{{ url_for('incidents.assigned_incidents') }}" class="primary-button">
+                Back to Assigned Incidents
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('incidents.list_incidents') }}" class="primary-button">
+                Back to My Reports
+            </a>
+
+        {% endif %}
+
+    </main>
+
+    <footer class="dashboard-footer">
+        IncidentDesk &copy; 2026. Cybersecurity Incident Management System.
+    </footer>
+
+</body>
+</html>

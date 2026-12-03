@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create User | IncidentDesk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">IncidentDesk</div>
+
+        <nav>
+            <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin.users') }}">Manage Users</a>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}" style="display: inline;">
+                <button type="submit" class="nav-login">Logout</button>
+            </form>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <h1>Create User Account</h1>
+                <p>Add an authorised user to IncidentDesk.</p>
+            </div>
+        </section>
+
+        <section class="content-card">
+
+            <form method="POST" action="{{ url_for('admin.create_user') }}">
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        placeholder="Enter user's full name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter user's email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Temporary Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="At least 12 characters"
+                        minlength="12"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Account Role</label>
+
+                    <select id="role" name="role" required>
+                        <option value="">Select a role</option>
+                        <option value="employee">Employee</option>
+                        <option value="analyst">Security Analyst</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Create Account
+                </button>
+
+                <a href="{{ url_for('admin.users') }}">
+                    Cancel
+                </a>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+        IncidentDesk &copy; 2026
+    </footer>
+
+</body>
+</html>
